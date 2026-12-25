@@ -41,8 +41,7 @@
   function trangChu() {
     B = null; clearInterval(dongHo);
     var ls = doc(LS) || [];
-    app.innerHTML = '<div class="chu"><section><h1>Hành trình lý thuyết Toán 9</h1><p class="dan">Năm chặng, năm chương của học kỳ 1. Câu nào chắc thì làm trước, câu nào ngờ ngợ thì đánh dấu rồi quay lại.</p><ol class="chang">' +
-      CH.map(function (c, i) { return '<li><b>' + LA[i] + '</b><span>' + c + '</span></li>'; }).join('') + '</ol></section>' +
+    app.innerHTML = '<div class="chu"><h1>Ôn tập toán</h1>' +
       '<div><form class="the" id="vao"><label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label><label>Lớp<select id="lop" required><option value="">Đang tải danh sách lớp…</option></select></label><label>Mã bài thầy cô cho<input id="ma" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" required></label><p class="loi" id="loi" role="alert" hidden></p><button class="nut chinh" id="bd">Bắt đầu làm bài</button><p class="phu">Đồng hồ chạy ngay khi vào bài.</p></form>' +
       '<button class="link" id="xemkq">Xem kết quả bài đã nộp</button>' + '</div></div>';
     if (ls[0]) $('#ten').value = ls[0].ten;
