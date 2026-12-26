@@ -59,7 +59,7 @@
       var n = $('#bd'); n.disabled = true; n.textContent = 'Đang lấy đề…';
       goi({ a: 'batDau', khoa: khoa, ten: $('#ten').value, lop: $('#lop').value, ma: $('#ma').value }).then(function (r) {
         if (r.loi) { loi(r.loi); n.disabled = false; n.textContent = 'Bắt đầu làm bài'; return; }
-        B = { khoa: khoa, ten: r.ten, lop: r.lop, ma: r.ma, bai: r.bai, tc: r.tc, han: Date.now() + r.con, phan: r.phan, cau: r.cau, bl: {}, i: 0, qua: [] };
+        B = { khoa: khoa, ten: r.ten, lop: r.lop, ma: r.ma, bai: r.bai, tc: r.tc, han: Date.now() + r.con, phan: r.phan, chuong: r.chuong, cau: r.cau, bl: {}, i: 0, qua: [] };
         luuMay(); vaoBai();
       }).catch(function () { loi(MANG); n.disabled = false; n.textContent = 'Bắt đầu làm bài'; });
     };
@@ -68,7 +68,10 @@
   /* ===== Làm bài ===== */
   // Đề cố định chia theo phần và đánh số lại từ 1 trong mỗi phần; bài lý thuyết chia theo chương
   function soCau(ds, i) { var n = 0; for (var j = 0; j <= i; j++) if (ds[j].ch === ds[i].ch) n++; return n; }
-  function tenPhan(c) { return B.phan ? 'Phần ' + LA[c - 1] + '. ' + B.phan[c - 1] : 'Chặng ' + LA[c - 1] + '. ' + CH[c - 1]; }
+  // Máy chủ gửi kèm tên chương theo khoá; CH dùng cho bài Toán 9 lấy từ máy chủ bản cũ
+  function ch(c) { return !B.phan && B.chuong && B.chuong[c] || [c, CH[c - 1]]; }
+  function la(c) { return LA[ch(c)[0] - 1]; }
+  function tenPhan(c) { return B.phan ? 'Phần ' + LA[c - 1] + '. ' + B.phan[c - 1] : 'Chặng ' + la(c) + '. ' + ch(c)[1]; }
   function soHien(i) { return B.phan ? soCau(B.cau, i) : i + 1; }
   function o(id) { return B.bl[id] || (B.bl[id] = {}); }
   // 0 chưa làm, 1 làm dở, 2 xong
@@ -94,7 +97,7 @@
   function vaoBai() {
     var chs = B.cau.map(function (c) { return c.ch; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     app.innerHTML = '<header class="dau"><div><span class="gio" id="gio" role="timer" aria-label="Thời gian còn lại"></span><nav class="ban" aria-label="Các chặng">' +
-      chs.map(function (c, i) { return (i ? '<i></i>' : '') + '<button data-ch="' + c + '" title="' + E(tenPhan(c)) + '">' + LA[c - 1] + '</button>'; }).join('') + '<i></i></nav><span id="dem"></span></div></header>' +
+      chs.map(function (c, i) { return (i ? '<i></i>' : '') + '<button data-ch="' + c + '" title="' + E(tenPhan(c)) + '">' + la(c) + '</button>'; }).join('') + '<i></i></nav><span id="dem"></span></div></header>' +
       '<div class="lam"><section class="the cau" id="cau"></section><aside class="the luoi" id="luoi" aria-label="Bảng câu hỏi"><h2>Bảng câu hỏi</h2>' +
       chs.map(function (c) { return '<h3>' + E(tenPhan(c)) + '</h3><div class="os">' + B.cau.map(function (q, i) { return q.ch === c ? '<button data-i="' + i + '">' + soHien(i) + '</button>' : ''; }).join('') + '</div>'; }).join('') +
       '<div class="chu-thich"><span>Tô cam: đã làm</span><span>Nửa cam: làm dở</span><span>Dấu ?: chưa chắc</span></div><button class="nut chinh" id="nop">Nộp bài</button></aside></div>' +
